@@ -1,4 +1,3 @@
-import os
 import json
 from flask import Flask, request, jsonify, render_template
 from openai import OpenAI
@@ -10,7 +9,7 @@ client = OpenAI(
     api_key='ollama',
 )
 
-latest_data = {
+latest_data:dict[str, dict[str, str]] = {
     "raw": {"info": "No data simulated yet"},
     "advice": "Waiting for simulation..."
 }
@@ -25,29 +24,27 @@ def get_latest_advice():
     return jsonify(latest_data)
 
 
-@app.route('/trigger-demo')
-def trigger_demo_read():
+@app.route('/esp-webhook', methods=['POST'])
+def handle_esp_data():
     try:
-        with open('example.json', 'r') as f:
-            data = json.load(f)
+        data = request.get_json()
+
+        if 'temperature' not in data or 'humidity' not in data:
+            return jsonify({"status": "error", "message": "Missing data"}), 400
 
         latest_data["raw"] = data
-
         advice = get_advice_from_llm(data)
         latest_data["advice"] = advice
 
-        print(f"Symulacja: {data} | Wygenerowano (EN): {advice}")
-        return jsonify({"status": "success", "new_advice": advice})
+        print(f"Odebrano dane: {data} | Wygenerowano (EN): {advice}")
+        return jsonify({"status": "success"}), 200
 
-    except FileNotFoundError:
-        print("BŁĄD: Nie znaleziono pliku 'example.json'")
-        return jsonify({"status": "error", "message": "example.json not found"}), 404
     except Exception as e:
-        print(f"Błąd przetwarzania dema: {e}")
+        print(f"Error processing: {e}")
         return jsonify({"status": "error", "message": str(e)}), 500
 
 
-def get_advice_from_llm(data):
+def get_advice_from_llm(data) -> str:
     temp = data.get('temperature')
     humidity = data.get('humidity')
 
