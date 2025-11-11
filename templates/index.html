@@ -25,10 +25,10 @@
     <div id="container">
         <h1>🤖 Asystent IoT (Ollama)</h1>
 
-        <h2>Aktualna porada:</h2>
+        <h2>Actual advice:</h2>
         <div id="advice">...</div>
 
-        <h2>Surowe dane z ESP32:</h2>
+        <h2>Raw data from ESP32:</h2>
         <pre id="raw-data">...</pre>
     </div>
 
@@ -44,8 +44,8 @@
                 document.getElementById('raw-data').textContent = JSON.stringify(data.raw, null, 2);
 
             } catch (error) {
-                console.error("Błąd pobierania danych:", error);
-                document.getElementById('advice').textContent = "Błąd połączenia z serwerem.";
+                console.error("Error fetching data:", error);
+                document.getElementById('advice').textContent = "Error connecting to server.";
             }
         }
 
